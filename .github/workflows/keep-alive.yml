@@ -1,0 +1,22 @@
+name: Keep Render Backend Alive
+
+on:
+  schedule:
+    # 09:00 - 21:59 (UTC+7) -> 02:00 - 14:59 UTC, every 14 minutes
+    - cron: '*/14 2-14 * * *'
+    # 22:00 (UTC+7) -> 15:00 UTC
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Backend Health Endpoint
+        run: |
+          echo "Pinging https://is-capstone-backend.onrender.com/api/health..."
+          curl -fsSL --retry 3 --retry-delay 15 --retry-all-errors --max-time 60 \
+            https://is-capstone-backend.onrender.com/api/health
+          echo ""
+          echo "Ping succeeded."
